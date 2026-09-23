@@ -1,6 +1,6 @@
 ---
 name: htyf-migration
-description: Migrate or incrementally re-migrate an existing mini-program, application, Taro project, or Godot game into the matching HTYF target with complete feature parity. Use for full, partial, or repeated HTYF migrations, source-code update synchronization, user-selected Taro templates, Godot game-template and HTYF SDK integration, React Native adaptation, capsule layout, and verification.
+description: Migrate or incrementally re-migrate an existing mini-program, application, Taro project, or Godot game into the matching HTYF target with complete feature parity. Use for full, partial, or repeated HTYF migrations, source-code update synchronization, user-selected Taro templates, Godot game-template, Godot AI editor tooling and HTYF SDK integration, React Native adaptation, capsule layout, and verification.
 ---
 
 # HTYF Migration
@@ -17,28 +17,48 @@ assets, permissions, loading, empty and error states, and platform interaction.
    target, otherwise `app` for direct React Native.
 2. Read [the migration rules](references/migration-rules.md) completely and
    [the CLI workflow](references/cli-workflow.md) before initializing or
-   modifying the target. For a new target, invoke the CLI non-interactively to
-   download/generate the matching official template and place it at the target
-   root. Migrate into that template. For a verified existing target, reuse it
-   and follow the incremental workflow. These references govern source
-   isolation, target setup, platform adaptation, tests, and acceptance.
+   modifying the target. These references govern source isolation, target
+   setup, platform adaptation, tests, and acceptance.
 3. Read any recorded source baseline, compare it with the current source, then
    inventory the full source or its verified delta by feature and create a
-   checkable migration list.
-4. Implement vertical slices in the target using its existing architecture.
-   Complete each slice's UI, interactions, data, permissions, error handling,
-   platform SDK integration, code documentation, and tests before marking it
-   migrated. Apply the shared local capsule-avoidance rule in the migration
-   rules to both mini-program and mini-game UI.
-5. Compare source and target against every inventory item. Run verification
-   proportional to the changed code and resolve every relevant failure.
-6. Create or refresh the bilingual Chinese/English target README's opening preview, sharing, and 红糖云服
+   checkable migration list. For Godot, complete the rules' source-audit gate,
+   evidence-based difficulty assessment, reproducible parity baseline, and
+   staged migration plan before initializing or editing target implementation.
+   Treat source UI, gameplay, rules, timing, content, and resources as the
+   canonical specification; record unknowns instead of inferring or redesigning
+   them.
+4. For a new target, invoke the CLI non-interactively to download/generate the
+   matching official template and place it at the target root. Migrate into
+   that template. For a verified existing target, reuse it and follow the
+   incremental workflow. For Godot, verify the template's pinned Godot AI
+   integration and probe whether its editor/MCP workflow is available. Keep
+   the source project read-only: do not install or enable Godot AI in the
+   source unless the user explicitly authorizes that separate mutation.
+5. Implement the recorded stages as vertical slices in the target using its
+   existing architecture. Complete each slice's source-to-target mapping, UI,
+   interactions, data, permissions, error handling, platform SDK integration,
+   code documentation, and tests before marking it migrated. Preserve exact
+   source behavior except for documented, minimum platform adaptations. Apply
+   the shared local capsule-avoidance rule in the migration rules to both
+   mini-program and mini-game UI. When Godot AI is available, follow the
+   rules' Godot AI-assisted migration loop for editor-aware inspection,
+   implementation, execution, and evidence capture. Start with read-only
+   inspection, operate on one planned slice at a time, and review the target
+   diff after every mutation. Fall back to Godot CLI/editor and reviewable
+   filesystem edits when Godot AI is unavailable or unsuitable.
+6. Compare source and target against every inventory item. For Godot, reproduce
+   the baseline under the same viewport, input sequence, seed/save state, and
+   timing conditions, then record pass, blocked, or an evidenced minimum
+   platform adaptation for every item. Run verification proportional to the
+   changed code and resolve every relevant failure.
+7. Create or refresh the bilingual Chinese/English target README's opening preview, sharing, and 红糖云服
    App QR-code add/use guide from the final HTYF configuration, following the
    migration rules' README delivery requirements and the CLI workflow's
    build-specific share QR steps. Deliver a durable, embedded share image and
    verify links and QR content.
-7. Report the completed mapping, deliberate differences, native modules used,
-   verification commands and results, and concrete blockers.
+8. Report the completed mapping, required platform adaptations and their parity
+   evidence, native modules used, verification commands and results, and
+   concrete blockers.
 
 Migration is complete only when every inventoried feature is implemented or
 explicitly identified as blocked with a concrete reason.

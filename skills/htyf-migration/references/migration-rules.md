@@ -139,6 +139,188 @@ do not apply unless the user explicitly requests a separate React Native host
 change. Inventory scenes, scripts, resources, input mappings, autoloads,
 rendering settings, save data, platform calls, and export/package settings.
 
+### Godot source-audit gate
+
+Analyze the source before initializing a new target or editing an existing
+target implementation. The source project is the canonical product
+specification. Migration work may begin only after the audit accounts for the
+following with file, scene, symbol, configuration, or runtime evidence:
+
+- Project structure and runtime entry points: Godot version, main scene,
+  autoloads, scene transitions, project settings, rendering/stretch modes,
+  input mappings, export presets, and build/package scripts.
+- Complete resource graph: scenes, scripts, resources, shaders, materials,
+  textures, sprites, fonts, audio, video, animations, tile sets, localization,
+  data files, save schemas, imports, addons, licenses, and externally generated
+  assets. Record missing, corrupt, dynamically addressed, or license-uncertain
+  resources explicitly.
+- UI baseline: every screen, HUD, menu, dialog, overlay, state, text string,
+  layout constraint, anchor, draw order, visual asset, font, color, animation,
+  transition, feedback state, and supported viewport/orientation. Run the
+  source with its compatible engine when possible and capture reproducible
+  screenshots or video plus the navigation/action path for each state.
+- Gameplay contract: game loop, player and entity state machines, controls,
+  physics and collision behavior, camera behavior, spawn logic, scoring,
+  win/loss conditions, progression, economy, cooldowns, timing, RNG and seeds,
+  difficulty, pause/resume, save/load, reset, and edge cases. Record constants
+  and formulas from source code or data rather than estimating them from play.
+- External behavior: network services, authentication, social/share APIs,
+  payments, ads and rewards, rankings, analytics, cloud saves, permissions,
+  platform lifecycle, and failure/offline behavior, including every caller and
+  the data contract it expects.
+- Verification surface: existing tests, debug tools, deterministic scenarios,
+  reference saves, known input sequences, expected outputs, and gaps that make
+  a source behavior unobservable.
+
+Write the audit to `<target>/.htyf-migration/source-inventory.md` for an
+existing verified target. For a new target, stage it outside the target until
+the official template is initialized, then place it at that path. Include a
+source-to-target mapping row for every inventoried item. If a runtime state,
+rule, or resource cannot be established from available evidence, mark it
+`unknown` with the exact missing evidence; do not invent the value, replace the
+asset, or silently omit the item. Ask for source evidence only when that
+unknown blocks faithful implementation; otherwise continue with independent
+stages and keep the item open.
+
+### Godot difficulty and staged plan
+
+Create `<target>/.htyf-migration/migration-plan.md` from the inventory before
+implementation. For a new target, stage the plan beside the inventory and move
+both into the initialized target. Classify each feature or system as `low`,
+`medium`, `high`, or `blocked`, citing the factors that determine the rating:
+engine/API conversion, scene and resource coupling, custom shaders or physics,
+unsupported plugins/native code, platform-service dependencies, data/save
+conversion, UI/aspect-ratio complexity, and availability of deterministic
+verification. The overall difficulty is the highest critical-path rating; a
+high rating never authorizes reducing scope or changing behavior.
+
+Divide the work into dependency-ordered stages. Each stage must name its source
+items, target files/systems, prerequisites, platform adaptations, verification
+method, and binary exit criterion. Use these stage boundaries when applicable:
+
+1. Godot 4.7 project foundation, retained `_HTYF_SDK`, settings, autoloads,
+   InputMap, and resource import/conversion.
+2. Shared systems and data contracts, including state machines, persistence,
+   deterministic timing/RNG, and platform adapter boundaries.
+3. Scene-by-scene UI and content, with visual-state and navigation parity.
+4. Gameplay vertical slices, preserving source rules, constants, physics,
+   feedback, audio, and failure/success states.
+5. External integrations, packaging, host constraints, and documented manual
+   callback work.
+6. Full regression, source/target comparison, PCK export, and target-host
+   acceptance.
+
+Adapt the number of stages to the actual dependency graph, but keep every
+inventory item in exactly one owning stage and list cross-stage dependencies.
+Do not start a dependent stage until its prerequisites meet their exit
+criteria. Update the plan as evidence changes; retain open and blocked items
+instead of relabeling them complete.
+
+### Godot fidelity contract
+
+Treat 1:1 observable parity as the migration target. Reproduce the source UI,
+gameplay, rules, content, and resources exactly at the observable level.
+Preserve wording, layout relationships, art and audio,
+animation and transition timing, controls and feedback, numeric constants,
+physics, collision layers and masks, RNG behavior, progression, rewards,
+difficulty, save semantics, and error/offline outcomes. Reuse compatible source
+assets and data; when conversion is required, record the source path, target
+path, conversion, and a hash or other deterministic identity check.
+
+Changes required by Godot 4.7 or the HTYF host must be the smallest local
+adaptation that preserves source semantics. Record each adaptation and its
+parity evidence in the inventory. Refactoring is allowed only when the target
+architecture requires it and observable behavior remains equivalent. Visual
+refreshes, balance changes, new convenience behavior, substituted assets,
+rewritten rules, merged states, and guessed fallbacks require a separate
+explicit user request; they are not migration work. When exact parity is
+impossible, keep the affected item open or blocked and state the difference
+instead of choosing a new design.
+
+### Godot 1:1 parity baseline and evidence
+
+Before target implementation, create a reproducible source baseline under
+`<target>/.htyf-migration/evidence/source/`; for a new target, capture it in a
+temporary working directory and move it into the target after template
+initialization. Record the exact source revision, Godot version, platform,
+viewport and stretch configuration, locale, input device, settings, RNG seed,
+save data, starting scene/state, action sequence, and capture point for every
+case. A baseline is complete only when another developer can reproduce each
+captured state without guessing.
+
+Capture evidence appropriate to each inventoried item:
+
+- UI and rendering: lossless screenshots for every meaningful screen and state
+  at each supported reference viewport, plus navigation, focus, pressed,
+  disabled, loading, empty, error, pause, success, and failure states. Record
+  node/control bounds, anchors, margins, draw order, text, font and size,
+  colors, opacity, transforms, animation durations, and transition triggers.
+- Gameplay: deterministic input traces with frame or timestamp boundaries and
+  expected state snapshots. Include positions, velocities, physics/collision
+  events, health/resources, scores, timers, cooldowns, spawn/despawn, camera,
+  RNG results, progression, rewards, win/loss, pause/resume, and reset.
+- Resources: a manifest mapping every used source asset or data file to its
+  target path. Store cryptographic hashes for directly reused files. For a
+  converted resource, record the conversion tool/version/options, output hash,
+  import settings, and a content-level visual, audio, or data comparison.
+- Audio and animation: asset identity, trigger condition, start offset, volume,
+  pitch, loop behavior, priority, blend, duration, and interruption behavior.
+- Persistence and integrations: canonical save fixtures, serialized values,
+  migration behavior, request/callback traces, cancellation, offline behavior,
+  errors, and user-visible state transitions.
+
+After implementation, reproduce each source case in the target under matching
+conditions and store the corresponding evidence under
+`<target>/.htyf-migration/evidence/target/`. Maintain
+`<target>/.htyf-migration/parity-report.md` with one row per inventory item:
+source evidence, target evidence, comparison method, declared tolerance,
+result, platform adaptation, and blocker. Results are only `pass`, `blocked`,
+or `pending`; do not use subjective labels such as close enough.
+
+Use direct comparison wherever the output can be deterministic: file hashes,
+structured state diffs, numeric traces, decoded save data, event order, and
+pixel or perceptual image diffs. Declare any tolerance before inspecting the
+target result and keep it limited to unavoidable cross-engine/platform
+rasterization, floating-point, audio-device, or frame-scheduling variance.
+Tolerance never permits different text, missing assets, altered geometry,
+changed rules or constants, different event ordering, lost states, or changed
+success/failure outcomes. An unexplained difference fails parity.
+
+Internal code and scene topology may differ when Godot 4.7 or the HTYF host
+requires it, but public signals, data contracts, state transitions, rendered
+output, controls, timing, content, and gameplay outcomes must match. Preserve
+source node names and paths when scripts, animations, save data, or tooling
+observe them; otherwise internal reorganization still requires parity evidence.
+Complete migration only when every inventory item passes or is explicitly
+blocked/pending with the missing evidence or manual integration named.
+
+### Godot third-party and manual callbacks
+
+For source-platform integrations that cannot be completed automatically in the
+HTYF host, such as WeChat login/share/payment, rewarded ads, rankings, cloud
+saves, analytics, or proprietary SDK calls, preserve the integration boundary
+for later manual work:
+
+- Define a real signal, callable, adapter, or injected service at the nearest
+  source-equivalent boundary. Preserve the source trigger, parameters, result
+  shape, asynchronous ordering, cancellation, errors, and caller-visible state.
+- Keep the surrounding UI and game-state transitions faithful. Until the
+  callback is connected, return an explicit unavailable/pending/error outcome;
+  never fake success, grant a reward, advance progression, fabricate user data,
+  or silently skip a rule that depended on the integration.
+- Add `TODO(htyf-manual)` at the boundary and record the source API and callers,
+  required credentials/configuration, data and privacy expectations, callback
+  contract, current user-visible behavior, manual implementation steps, and
+  acceptance criteria in `docs/htyf-migration-gaps.md`.
+- Include the callback in tests with a controllable fake that exercises source
+  success, cancellation, and failure semantics. A test fake is verification
+  infrastructure, not a production fallback.
+
+Such an item may be reported as structurally migrated with manual integration
+pending, but the external feature remains incomplete and the final report must
+name it. Continue all independent migration stages rather than changing game
+rules to conceal the pending integration.
+
 The Godot migration target is **Godot 4.7**. Keep the target
 `project.godot` compatible with 4.7 and verify that `config/features` contains
 `"4.7"`. Inspect and record the source Godot version before editing. When the
@@ -164,6 +346,88 @@ Use `HtyfSdk` APIs for supported host capabilities. Do not duplicate its RN
 bridge or bypass it with source-platform APIs. Confirm that the autoload and
 every referenced SDK resource resolve when the project opens and after the game
 package is built.
+
+### Godot AI editor tooling
+
+The official game template includes a pinned release of
+[Godot AI](https://github.com/hi-godot/godot-ai) at
+`addons/godot_ai/`. Treat it as template-owned, editor-only development tooling,
+separate from both gameplay code and `_HTYF_SDK`. Retain the template's pinned
+version, license, integration document, enabled editor-plugin entry, and export
+exclusions. If the source also contains `addons/godot_ai`, compare versions and
+custom tools, keep the template release by default, and record any source
+customization that still requires an explicit merge; never overlay two plugin
+trees or replace the pinned release with a source snapshot.
+
+Use Godot AI as the preferred editor-aware migration assistant when a live
+compatible Godot editor, `uv`/`uvx`, and an attached MCP client are available.
+It may inspect scenes and resources, modify the target through Godot-aware
+operations, run game/test scenarios, capture screenshots and other evidence,
+and read editor/runtime errors. It does not replace source inventory,
+deterministic parity evidence, version-control review, or target-host
+acceptance. If it is unavailable, continue with Godot CLI/editor and
+filesystem workflows and report the missing development-tool capability; do
+not classify the game feature itself as blocked.
+
+#### Godot AI-assisted migration loop
+
+Follow this loop for every planned Godot migration stage when Godot AI is
+available:
+
+1. Preserve the source boundary. Do not install, enable, update, or configure
+   Godot AI inside the source project unless the user explicitly authorizes
+   that separate source mutation. When the source already has a working Godot
+   AI integration, it may be used for read-only inspection and baseline
+   capture. Perform all migration edits in the target template.
+2. Probe capability before relying on it. Record the target Godot version,
+   pinned Godot AI version, plugin status, `uv`/`uvx` availability, MCP
+   attachment, and usable tool categories. Begin with read-only operations:
+   inspect project settings, scene trees, node properties, resource links,
+   autoloads, inputs, logs, and reproducible source/target runs. Use the tool
+   catalog exposed by the installed release instead of assuming unstable tool
+   names or arguments.
+3. Select exactly one item or vertical slice from the approved migration plan.
+   Re-open its source evidence and source-to-target mapping before editing.
+   Use Godot AI where it provides editor-aware value, including scene-node and
+   property edits, signals, resources, materials, animations, UI, script
+   parsing/reload, scenario execution, screenshots, and error collection.
+   Reviewable filesystem edits remain valid for text files and large
+   mechanical changes; Godot AI is a tool, not a mandatory exclusive editor.
+4. Save the target, immediately inspect its version-control diff, and discard
+   or correct any unrelated editor metadata, project settings, scene rewrites,
+   MCP-client configuration, or generated files. Resolve new parse, import,
+   editor, and runtime errors before starting the next slice. Never accept a
+   broad automated rewrite or autofix without tracing every changed artifact
+   to the current migration item.
+5. Run the slice with the recorded viewport, inputs, seed/save state, and
+   timing. Compare UI, gameplay, rules, content, resources, audio, and state
+   transitions with the source baseline. Store the same screenshots, logs,
+   metrics, or replay evidence required by the general parity rules. Mark the
+   item complete only after its target diff and parity evidence pass review.
+6. Record which inventory items Godot AI inspected, changed, executed, and
+   verified, plus its version and any fallback used. A Godot AI mutation is
+   accepted only when the intended diff is understood, the relevant scene
+   opens and runs without new errors, and the migration checklist links it to
+   reproducible parity evidence.
+
+Godot AI must not infer missing requirements or invent gameplay, rules, UI,
+assets, values, timing, or content. Unknown source behavior remains an unknown
+to investigate or a documented blocker. Do not use plugin self-update or MCP
+client configuration commands to change user/global configuration during a
+migration unless the user separately authorizes that change. Never let Godot
+AI edit the pinned `addons/godot_ai` tree or `_HTYF_SDK`. Third-party platform
+functions that cannot yet be migrated, such as WeChat-only APIs, must retain a
+documented callback/adapter boundary for later manual implementation; do not
+replace them with guessed behavior.
+
+Godot AI must remain outside the shipped game. Gameplay scripts, scenes,
+autoloads, resources, and tests may not depend on `addons/godot_ai/`. Preserve
+the Android and iOS export filters that exclude `addons/godot_ai/**`, and keep
+the plugin enabled during headless export so its export hook can strip the
+editor-only `_mcp_game_helper` autoload from exported project settings. After
+export, inspect the PCK/ZIP and confirm that it contains neither the plugin tree
+nor `_mcp_game_helper`. Record the pinned version/archive digest and this
+runtime-boundary result in the migration checklist and completion report.
 
 ### Godot plugin compatibility limits
 
@@ -216,8 +480,11 @@ virtual joystick. Use on-screen buttons for discrete actions such as jump,
 attack, pause, or interact; use direct manipulation, swipe, tap, or a second
 stick only when those controls fit the source interaction. A virtual joystick
 does not replace text input, accessibility actions, pointer-accurate selection,
-or every keyboard shortcut. Simplify or redesign the interaction when that
-produces a clearer mobile experience without changing game rules.
+or every keyboard shortcut. Select the smallest touch adaptation that preserves
+the source action semantics, timing, precision, simultaneous-input behavior,
+and difficulty. When no faithful touch mapping is available, keep the item
+blocked for user or device-specific resolution instead of simplifying or
+redesigning the interaction.
 
 Prefer a small in-project implementation with Godot 4.7 `Control`, touch input,
 and InputMap APIs when it satisfies the behavior. Before introducing an open
@@ -623,6 +890,20 @@ layout tests where practical. At minimum cover:
 12. For Godot, detection from `project.godot`, main-scene and autoload resource
     resolution, target `config/features` value `"4.7"`, retention of the
     template `_HTYF_SDK`, and successful loading of the `HtyfSdk` autoload.
+    Verify that every source-inventory item owns a migration-plan stage and
+    every stage exit criterion has evidence. Compare captured source and target
+    UI states and deterministic gameplay scenarios, including rules, constants,
+    timing, physics, RNG, save/load, win/loss, progression, audio, and error
+    outcomes. Treat unexplained differences and `unknown` items as open work.
+    Verify every parity-report row links reproducible source and target evidence
+    and uses a predeclared comparison tolerance. Exercise all supported
+    reference viewports and source-defined UI/gameplay states; a single happy
+    path or editor screenshot is insufficient evidence of 1:1 parity.
+    Verify the template's pinned Godot AI plugin loads in Godot 4.7 when its
+    local prerequisites are available, and that headless export still succeeds
+    without starting its MCP server. Inspect the exported PCK/ZIP for absence of
+    `addons/godot_ai/` and `_mcp_game_helper`; runtime dependence on either is a
+    release blocker.
     Import, test, and export using Godot 4.7. Test capsule conversion at the
     actual viewport/stretch mode, asynchronous readiness, orientation and
     parent-transform changes, invalid data fallback, and unsubscribe cleanup.
@@ -719,7 +1000,8 @@ Report the source and target absolute paths, whether the default `HTYF/`
 location was used, source-preservation verification, CLI initialization command,
 detected project type and evidence, user template choice when any,
 selected template and revision or manifest,
-migrated feature checklist, deliberate source-to-target differences, source
+migrated feature checklist, required source-to-target platform adaptations and
+their parity evidence, source
 baseline and delta applied, retained `_HTYF_SDK` revision for Godot or native
 modules used for direct React Native, Taro targets verified, and verification
 commands with their results.
@@ -727,7 +1009,11 @@ Include the target README and QR image paths, preview/share availability, and
 link, QR-payload, and App scan/add/open verification results or concrete gaps.
 For Godot, also report the source version, Godot 4.7 conversion work, dependency
 compatibility audit, replacements, unresolved blockers, and Godot 4.7
-target-host acceptance evidence. Also report the source-to-mobile input map,
+target-host acceptance evidence. Link the source inventory and staged plan,
+the parity report and evidence directories, report per-stage exit results and
+every non-passing parity row, and list every
+`TODO(htyf-manual)` callback with its contract and manual acceptance status.
+Also report the source-to-mobile input map,
 virtual-control implementation or evaluated joystick candidates, third-party
 source/license/revision when used, and physical-device results. Godot migrations
 with unsupported dependency blockers or pending host acceptance remain
