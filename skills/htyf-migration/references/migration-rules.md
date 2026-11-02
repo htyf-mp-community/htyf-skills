@@ -672,7 +672,7 @@ from this list, using the version already pinned by the target project:
   `react-native-pager-view`, `react-native-reanimated`, `react-native-svg`,
   `react-native-vector-icons`, `react-native-worklets`, and
   `react-native-worklets-core`.
-- Images/camera: `@d11/react-native-fast-image`,
+- Images/camera: `react-native-fast-image`,
   `@react-native-camera-roll/camera-roll`, `expo-camera`,
   `expo-image-manipulator`, `expo-image-picker`, `react-native-camera-kit`,
   `react-native-image-code-scanner`, `react-native-image-colors`,
