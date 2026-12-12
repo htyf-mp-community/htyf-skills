@@ -1,6 +1,6 @@
 ---
 name: htyf-migration
-description: Migrate existing mini-programs, applications, Taro projects, and Godot or Cocos Creator games into matching HTYF templates. Use for full or partial migrations, incremental source synchronization, host SDK adaptation, and target-host verification.
+description: Migrate existing mini-programs, applications, Taro projects, and Godot or Cocos Creator games into matching HTYF templates. Use for full or partial migrations, incremental source synchronization, host SDK adaptation, target-host verification, and English / 简体中文 / 繁體中文 internationalization. Also use for 项目迁移、增量同步、專案遷移與增量同步。
 ---
 
 # HTYF Migration
@@ -15,7 +15,8 @@ assets, permissions, loading, empty and error states, and platform interaction.
    `<source>/HTYF` and keep existing source files unchanged. Identify engine
    projects first: Godot uses `game`, Cocos Creator uses `cocos`. For application
    projects, use an explicitly selected `taro` target, otherwise direct RN `app`.
-2. Read [the migration rules](references/migration-rules.md) completely and
+2. Read [the language and internationalization guide](references/internationalization.md),
+   then [the migration rules](references/migration-rules.md) completely and
    [the CLI workflow](references/cli-workflow.md) before initializing or
    modifying the target. These references govern source isolation, target
    setup, platform adaptation, tests, and acceptance. For Cocos, also read
@@ -59,7 +60,8 @@ assets, permissions, loading, empty and error states, and platform interaction.
    changed code and resolve every relevant failure. For Cocos, include
    per-platform resource validation and target-host checks of touch input,
    layout, game switching, save persistence, and stale callback isolation.
-7. Create or refresh the bilingual Chinese/English target README's opening preview, sharing, and 红糖云服
+7. Create or refresh equivalent English, Simplified Chinese and Traditional Chinese
+   target documentation and its opening preview, sharing, and 红糖云服
    App QR-code add/use guide from the final HTYF configuration, following the
    migration rules' README delivery requirements and the CLI workflow's
    build-specific share QR steps. Deliver a durable, embedded share image and

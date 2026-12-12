@@ -1,14 +1,17 @@
 # HTYF Skills
 
-[中文](#中文) | [English](#english)
+[English](#english) | [简体中文](#中文) | [繁體中文](README.zh-TW.md)
 
 ## 中文
+
+安装器支持 `--lang en|zh-CN|zh-TW`、`--dry-run`，以及 `--agent codex|claude|cursor`。默认使用 Codex 的 `.agents/skills`；Claude Code 与 Cursor 分别使用 `.claude/skills`、`.cursor/skills`。CLI 要求 Node.js 22.13.0+，与本安装器的 Node.js 18.11.0+ 要求分开。
+
 
 把已有小程序、应用、Taro 项目或 Godot、Cocos Creator 游戏迁移到红糖云服，并在源代码更新后继续增量迁移。此仓库独立维护 AI 的执行规则，不包含模型服务，也不代替 HTYF CLI。
 
 ## 安装到项目
 
-需要 Node.js 18 或更新版本。将仓库克隆到待迁移项目之外，然后安装到源项目：
+需要 Node.js 18.11.0 或更新版本。将仓库克隆到待迁移项目之外，然后安装到源项目：
 
 ```sh
 git clone https://github.com/htyf-mp-community/htyf-skills.git
@@ -50,7 +53,7 @@ node scripts/install.mjs --project /absolute/path/to/source-project
 
 AI 按功能清单完成模板初始化、逐项迁移、原生能力核对、胶囊与安全区适配、构建和真机验收。编译成功不等于迁移完成；不支持的原生能力和未完成真机检查必须写入报告。
 
-迁移后的目标 `README.md` 提供中英文内容，开头会根据最终 HTYF 配置展示「预览、分享与使用 / Preview, Share and Use」：预览及分享链接、可扫描的二维码，以及安装红糖云服 App、扫码添加项目、打开并体验核心功能的步骤。增量迁移同步更新两种语言的内容；尚未部署或验证的入口会明确标注状态。
+迁移后的目标 `README.md` 提供英文、简体中文、繁体中文等效内容，开头会根据最终 HTYF 配置展示「预览、分享与使用 / Preview, Share and Use」：预览及分享链接、可扫描的二维码，以及安装红糖云服 App、扫码添加项目、打开并体验核心功能的步骤。增量迁移同步更新三种语言的内容；尚未部署或验证的入口会明确标注状态。
 
 RN、Taro、Godot 和 Cocos 目标均需展示分享二维码，并随 README 交付图片文件。按[打包后的分享二维码流程](skills/htyf-migration/references/cli-workflow.md#share-qr-artifacts-after-packaging)复用 CLI/Taro 自动生成的分享码（旧版工具需单独生成），保存到持久文档目录，并说明资源上传、红糖云服下载和扫码体验步骤。Cocos 分享码需与实际发布的平台资源配置一致。
 
@@ -62,17 +65,20 @@ RN、Taro、Godot 和 Cocos 目标均需展示分享二维码，并随 README �
 - [官网 Cocos 开发教程](https://mp.dagouzhi.com/docs/cocos-workflow)
 - [详细使用说明](agents/README.md)
 - [CLI 仓库](https://github.com/htyf-mp-community/htyf-cli)
-- [Taro 编译链与模板](https://github.com/htyf-mp-community/htyf-taro)
+- [Taro 编译链与运行时](https://github.com/htyf-mp-community/htyf-taro)
 
 在修改规则后运行 `npm test`，并确认所有相对文档链接有效。拆分来源见 [SPLIT_ORIGIN.md](SPLIT_ORIGIN.md)。
 
 ## English
 
+The installer supports `--lang en|zh-CN|zh-TW`, `--dry-run` and `--agent codex|claude|cursor`. Codex uses `.agents/skills` by default; Claude Code and Cursor use `.claude/skills` and `.cursor/skills`. The installer requires Node.js 18.11.0+; the CLI requires Node.js 22.13.0+.
+
+
 Migrate existing mini-programs, applications, Taro projects, and Godot or Cocos Creator games to HTYF (红糖云服), and synchronize later source changes through incremental migrations. This repository maintains AI execution rules. It does not include a model service or replace the HTYF CLI.
 
 ### Install into a project
 
-Requires Node.js 18 or later. Clone this repository outside the project you want to migrate, then install the skill into the source project:
+Requires Node.js 18.11.0 or later. Clone this repository outside the project you want to migrate, then install the skill into the source project:
 
 ```sh
 git clone https://github.com/htyf-mp-community/htyf-skills.git
@@ -116,7 +122,7 @@ and preserve target-specific adaptations.
 
 The AI follows a feature checklist to initialize the template, migrate features, audit native capabilities, adapt capsule and safe-area layouts, build, and verify on physical devices. Successful compilation alone does not complete a migration. Unsupported native capabilities and pending device checks must appear in the report.
 
-The migrated target's `README.md` includes both Chinese and English. Its opening “预览、分享与使用 / Preview, Share and Use” section uses the final HTYF configuration to provide preview and share links, a scannable QR code, and steps to install the 红糖云服 App, scan to add the project, open it, and try its core features. Incremental migrations update both languages. Entries awaiting deployment or verification are clearly labeled.
+The migrated target's `README.md` includes equivalent English, Simplified Chinese and Traditional Chinese instructions. Its opening “预览、分享与使用 / Preview, Share and Use” section uses the final HTYF configuration to provide preview and share links, a scannable QR code, and steps to install the 红糖云服 App, scan to add the project, open it, and try its core features. Incremental migrations update all three languages. Entries awaiting deployment or verification are clearly labeled.
 
 RN, Taro, Godot, and Cocos targets must embed a share QR image and deliver it with the README. Follow the [post-build share QR workflow](skills/htyf-migration/references/cli-workflow.md#share-qr-artifacts-after-packaging) to reuse the CLI/Taro share image (generate one separately for older tools), store it in a durable documentation directory, and explain resource uploads, the HTYF App download, and scanning to try the project. Cocos share QR payloads must match the published platform resource configuration.
 
@@ -128,6 +134,15 @@ RN, Taro, Godot, and Cocos targets must embed a share QR image and deliver it wi
 - [Cocos website guide](https://mp.dagouzhi.com/docs/cocos-workflow)
 - [Detailed usage guide (Chinese)](agents/README.md)
 - [CLI repository](https://github.com/htyf-mp-community/htyf-cli)
-- [Taro build tooling and templates](https://github.com/htyf-mp-community/htyf-taro)
+- [Taro build tooling and runtime](https://github.com/htyf-mp-community/htyf-taro)
 
 After changing the rules, run `npm test` and verify all relative documentation links. See [SPLIT_ORIGIN.md](SPLIT_ORIGIN.md) for the extraction history.
+
+## Language / 语言 / 語言
+
+[Internationalization rules](skills/htyf-migration/references/internationalization.md) cover locale selection, message catalogs, Unicode data, documentation parity and verification. Explicit language choice takes priority; unsupported terminal locales fall back to English.
+
+```sh
+node scripts/install.mjs --help --lang en
+node scripts/install.mjs --project /absolute/path/to/project --agent claude --lang zh-TW --dry-run
+```

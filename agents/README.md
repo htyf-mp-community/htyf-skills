@@ -13,7 +13,7 @@ Skill：`skills/htyf-migration`。安装到目标工具的技能目录后，支�
 
 - 盘点源项目的页面、路由、状态、接口、资源和原生能力；
 - 按功能逐项迁移并保持交互、异常状态和权限行为一致；
-- 目标 README 提供中英文内容，按最终 HTYF 配置在开头添加预览、分享链接和二维码，以及红糖云服
+- 目标 README 提供英文、简体中文和繁体中文等效内容，按最终 HTYF 配置在开头添加预览、分享链接和二维码，以及红糖云服
   App 扫码添加、打开和体验核心功能的流程；增量迁移同步更新并验证入口状态；
 - 纯 React Native 应用仅使用允许的原生依赖；
 - 纯 React Native 应用使用 React Navigation 路由和独立命名空间的 MMKV；
@@ -38,7 +38,7 @@ Skill：`skills/htyf-migration`。安装到目标工具的技能目录后，支�
   均使用 Godot 4.7。
 - Godot 以移动端触控为主要交互环境；键盘移动需要映射为合适的触控交互，必要
   时评估纯 GDScript 虚拟摇杆，并在真机目标宿主验证多点触控和安全区布局。
-- 应用项目在用户明确指定 Taro 时使用 `htyf-taro/templates/taro`，并以 Taro 官方 RN
+- 应用项目在用户明确指定 Taro 时使用 `htyf-cli/packages/cli/_taro_temp_`，并以 Taro 官方 RN
   开发指南及模板架构为准，不套用纯 React Native 应用规则。
 - Taro 的 HTYF 专属业务文件使用 `.htyf.*`，应用和页面适配使用 `htyf` 字段；
   模板底层必须保留的 RN 转换器兼容配置不做机械替换。
@@ -75,7 +75,7 @@ Taro 迁移示例：
 
 ```text
 使用 $htyf-migration，将 <应用源项目绝对路径> 迁移到 <目标绝对路径>，
-明确使用 htyf-taro/templates/taro。按 Taro 官方 React Native 开发注意事项
+明确使用 htyf-cli/packages/cli/_taro_temp_。按 Taro 官方 React Native 开发注意事项
 迁移，保留 Taro 路由、API、多端文件和构建方式；将 HTYF 专属的 .rn.* 文件
 和 rn 配置适配为 .htyf.* 与 htyf 字段，不套用纯 RN 应用规则。
 ```

@@ -56,7 +56,7 @@ After classification, select exactly one matching CLI template:
 - Direct React Native application: `--template app`, sourced from
   `packages/cli/_apps_temp_`.
 - Application project explicitly requesting Taro: `--template taro`, sourced
-  from `htyf-taro/templates/taro`. This explicit choice overrides `app`.
+  from `htyf-cli/packages/cli/_taro_temp_`. This explicit choice overrides `app`.
 - Godot game: `--template game`, sourced from `packages/cli/_godot_temp_`.
   Preserve its Godot project structure and game packaging setup.
 - Cocos Creator game: `--template cocos`, sourced from
@@ -81,7 +81,7 @@ the same target type unless the user explicitly requests a conversion.
 ## User-selected Taro target
 
 Use this branch for an application project when the user explicitly selects
-the Taro template. Treat `htyf-taro/templates/taro`, its pinned Taro and `@htyf-mp/*`
+the Taro template. Treat `htyf-cli/packages/cli/_taro_temp_`, its pinned Taro and `@htyf-mp/*`
 versions, platform plugin, Taro configuration, routing, APIs, build scripts,
 and platform-file resolution as the target architecture. Preserve multi-end
 behavior where it is in scope.
@@ -117,7 +117,7 @@ Normalize migrated HTYF-specific business code to the HTYF platform identity:
 
 Do not perform a blind repository-wide `rn` to `htyf` text replacement. Keep
 React Native package names, runtime concepts, and low-level compatibility
-settings required by `htyf-taro/templates/taro`. In particular, preserve transformer values
+settings required by `htyf-cli/packages/cli/_taro_temp_`. In particular, preserve transformer values
 such as `postcss.pxtransform.config.platform: 'rn'` when the template requires
 them to prevent `px` from being converted as mini-program `rpx`. The selected
 template and its comments are the source of truth for these internal settings.
@@ -610,7 +610,7 @@ Leave the migrated target maintainable by a developer who has not seen the
 source project. Preserve source comments that remain accurate, rewrite comments
 whose assumptions changed during migration, and remove comments that no longer
 describe the code. Follow the target repository's comment language; when it has
-no established convention, use concise Chinese comments.
+no established convention, follow the project’s established language, or the user’s explicit preference; use concise English comments when neither is defined.
 
 Document every migrated or modified exported component, hook, service, adapter,
 store, utility, type, and configuration entry with JSDoc/TSDoc when its contract
@@ -954,11 +954,13 @@ layout tests where practical. At minimum cover:
 ## Target README: preview, sharing, and App usage
 
 For every target type and every full or incremental migration, create or update
-`<target>/README.md` with both Chinese and English content in that file. Keep
-instructions, feature descriptions, and availability status equivalent in both
-languages, including on incremental updates. Immediately after the project
-title and a short summary, place a bilingual
-`## 预览、分享与使用 / Preview, Share and Use` section, before installation, development,
+`<target>/README.md` with equivalent English, Simplified Chinese and Traditional
+Chinese instructions. Keep all three in one file or link dedicated
+`README.zh-CN.md` and `README.zh-TW.md` versions from its opening. Keep feature
+descriptions and availability status equivalent across languages on every update.
+Follow [the internationalization guide](internationalization.md). Immediately after the project
+title and a short summary, place a localized
+`## Preview, Share and Use` / `## 预览、分享与使用` / `## 預覽、分享與使用` section in each version, before installation, development,
 architecture, and migration history. Keep the source README unchanged and
 preserve useful target documentation below this opening section.
 

@@ -25,6 +25,13 @@ project modules load; other relative paths are relative to that directory.
 For a Cocos target, also verify help lists `cocos` and `--cocos-bin`,
 `--cocos-config`, and `--cocos-data`; generic `init` support is insufficient.
 
+When advertised in help, use `--lang en|zh-CN|zh-TW` or `HTYF_LANG` for CLI
+messages, `--cli-version` for the tool version, and `doctor --json --project
+"/absolute/target"` for read-only environment/configuration diagnostics.
+`build --version x.y.z` sets the app resource version. Doctor does not verify
+engine exports, hosting availability or device behavior. Installer language and
+CLI language do not determine the user's requested report/product language.
+
 ## Generate the template, then migrate into it
 
 Resolve the absolute source path and target first. If the user omitted the
@@ -38,8 +45,10 @@ For a new target:
    do not initialize or move a new template over it.
 2. Select `game` for Godot, `cocos` for Cocos Creator, `taro` for an explicitly
    requested application target, or `app` for direct RN. Choose a valid lowercase
-   application name and a 2–10 character Chinese/alphanumeric display name
-   from the source metadata. Use `migrated-app` and `迁移应用` if suitable source
+   application name and a display name accepted by the verified CLI. The current
+   CLI accepts 2–40 Unicode letters/numbers, spaces, hyphens and underscores;
+   quote display names and paths that contain spaces. Derive the name
+   from source metadata. Use `migrated-app` and `迁移应用` if suitable source
    names are unavailable; these names do not determine the final directory.
 3. Create a fresh staging directory outside the source tree and run the CLI.
    For example, with a verified absolute source path:
@@ -202,5 +211,5 @@ the copy after configuration, version, or platform changes.
 Document uploading the built configuration and package to their respective
 `appUrlConfig` and `zipUrl` addresses before remote use. Packaging and QR
 generation do not upload those files. Follow the README delivery rules for
-the bilingual download, scan, add/open, and feature walkthrough and record
+the English, Simplified Chinese and Traditional Chinese download, scan, add/open, and feature walkthrough and record
 deployment and device verification status separately.

@@ -1,4 +1,4 @@
 interface:
-  display_name: "HTYF 项目迁移"
-  short_description: "将应用、Taro 项目及 Godot/Cocos 游戏迁移到匹配的 HTYF 模板"
+  display_name: "HTYF Migration · 迁移 · 遷移"
+  short_description: "Migrate RN, Taro, Godot and Cocos projects; EN / 简体 / 繁體"
   default_prompt: "Use $htyf-migration to detect the source project and migrate it with the matching RN, user-selected Taro, Godot, or Cocos HTYF template, preserving behavior and verifying the target host."
