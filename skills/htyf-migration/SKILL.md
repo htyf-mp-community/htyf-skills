@@ -1,6 +1,6 @@
 ---
 name: htyf-migration
-description: Migrate or incrementally re-migrate an existing mini-program, application, Taro project, or Godot game into the matching HTYF target with complete feature parity. Use for full, partial, or repeated HTYF migrations, source-code update synchronization, user-selected Taro templates, Godot game-template, Godot AI editor tooling and HTYF SDK integration, React Native adaptation, capsule layout, and verification.
+description: Migrate existing mini-programs, applications, Taro projects, and Godot or Cocos Creator games into matching HTYF templates. Use for full or partial migrations, incremental source synchronization, host SDK adaptation, and target-host verification.
 ---
 
 # HTYF Migration
@@ -12,18 +12,22 @@ assets, permissions, loading, empty and error states, and platform interaction.
 ## Execute
 
 1. Resolve the source and target paths. When the user omits the target, use
-   `<source>/HTYF` and keep existing source files unchanged. Detect Godot before
-   selecting `game`; use `taro` for an explicitly selected non-Godot Taro
-   target, otherwise `app` for direct React Native.
+   `<source>/HTYF` and keep existing source files unchanged. Identify engine
+   projects first: Godot uses `game`, Cocos Creator uses `cocos`. For application
+   projects, use an explicitly selected `taro` target, otherwise direct RN `app`.
 2. Read [the migration rules](references/migration-rules.md) completely and
    [the CLI workflow](references/cli-workflow.md) before initializing or
    modifying the target. These references govern source isolation, target
-   setup, platform adaptation, tests, and acceptance.
+   setup, platform adaptation, tests, and acceptance. For Cocos, also read
+   [the Cocos workflow](references/cocos-workflow.md) for Creator compatibility,
+   asset identity, bridge integration, resource exports, and game switching.
 3. Read any recorded source baseline, compare it with the current source, then
    inventory the full source or its verified delta by feature and create a
    checkable migration list. For Godot, complete the rules' source-audit gate,
    evidence-based difficulty assessment, reproducible parity baseline, and
    staged migration plan before initializing or editing target implementation.
+   For Cocos, audit the source Creator version, scenes and asset UUIDs, platform
+   calls, save data, and representative gameplay before editing the target.
    Treat source UI, gameplay, rules, timing, content, and resources as the
    canonical specification; record unknowns instead of inferring or redesigning
    them.
@@ -33,7 +37,9 @@ assets, permissions, loading, empty and error states, and platform interaction.
    incremental workflow. For Godot, verify the template's pinned Godot AI
    integration and probe whether its editor/MCP workflow is available. Keep
    the source project read-only: do not install or enable Godot AI in the
-   source unless the user explicitly authorizes that separate mutation.
+   source unless the user explicitly authorizes that separate mutation. For
+   Cocos, retain the generated `assets/scripts/htyf-sdk.ts`, target identity,
+   and Creator 3.8.8 export configuration; preserve source asset references.
 5. Implement the recorded stages as vertical slices in the target using its
    existing architecture. Complete each slice's source-to-target mapping, UI,
    interactions, data, permissions, error handling, platform SDK integration,
@@ -50,7 +56,9 @@ assets, permissions, loading, empty and error states, and platform interaction.
    the baseline under the same viewport, input sequence, seed/save state, and
    timing conditions, then record pass, blocked, or an evidenced minimum
    platform adaptation for every item. Run verification proportional to the
-   changed code and resolve every relevant failure.
+   changed code and resolve every relevant failure. For Cocos, include
+   per-platform resource validation and target-host checks of touch input,
+   layout, game switching, save persistence, and stale callback isolation.
 7. Create or refresh the bilingual Chinese/English target README's opening preview, sharing, and 红糖云服
    App QR-code add/use guide from the final HTYF configuration, following the
    migration rules' README delivery requirements and the CLI workflow's

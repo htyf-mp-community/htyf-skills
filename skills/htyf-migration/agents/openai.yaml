@@ -1,4 +1,4 @@
 interface:
   display_name: "HTYF 项目迁移"
-  short_description: "将小程序、Taro 应用或 Godot 游戏迁移到匹配的 HTYF 项目"
-  default_prompt: "Use $htyf-migration to detect the source project type and migrate it with the matching direct React Native, user-selected Taro, or Godot HTYF template, preserving feature parity and adding required tests."
+  short_description: "将应用、Taro 项目及 Godot/Cocos 游戏迁移到匹配的 HTYF 模板"
+  default_prompt: "Use $htyf-migration to detect the source project and migrate it with the matching RN, user-selected Taro, Godot, or Cocos HTYF template, preserving behavior and verifying the target host."

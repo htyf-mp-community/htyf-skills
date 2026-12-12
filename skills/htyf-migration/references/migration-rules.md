@@ -1,7 +1,7 @@
 # HTYF migration rules
 
 Use this guide when moving an existing project into an HTYF direct React Native
-application, Taro multi-end application, or Godot game target, or when
+application, Taro multi-end application, or Godot/Cocos game target, or when
 completing a partially migrated feature.
 
 ## Objective
@@ -42,19 +42,26 @@ Determine the source project type before choosing a template. Treat a readable
 `project.godot` as the primary Godot signal. Confirm it by inspecting the
 configured main scene and supporting `.gd`, `.tscn`, `.tres`, or `addons/`
 content when available. A generated `.godot/` cache directory by itself is not
-enough to classify a project. `app.json` with `type: "game"` is supporting
-evidence, not a replacement for inspecting the actual source. When the signals
-conflict or the project contains multiple runtimes, ask the user which part is
-the migration input instead of guessing.
+enough to classify a project. Identify Cocos Creator from `package.json`'s
+`creator.version` together with Creator scenes, scripts, asset `.meta` files,
+and project settings. Older Creator projects may need their project metadata
+inspected to establish the engine and source version. Generated caches alone
+are insufficient. `app.json` with `type: "game"` or `engine: "cocos"` is
+supporting evidence, not a replacement for inspecting the actual source. When
+the signals conflict or the project contains multiple runtimes, ask the user
+which part is the migration input instead of guessing.
 
 After classification, select exactly one matching CLI template:
 
 - Direct React Native application: `--template app`, sourced from
   `packages/cli/_apps_temp_`.
-- Non-Godot project explicitly requesting Taro: `--template taro`, sourced
+- Application project explicitly requesting Taro: `--template taro`, sourced
   from `htyf-taro/templates/taro`. This explicit choice overrides `app`.
 - Godot game: `--template game`, sourced from `packages/cli/_godot_temp_`.
   Preserve its Godot project structure and game packaging setup.
+- Cocos Creator game: `--template cocos`, sourced from
+  `packages/cli/_cocos_temp_`. Follow [the Cocos workflow](cocos-workflow.md)
+  for Creator 3.8.8, asset references, host bridge, and native resource exports.
 
 For a new target, follow [the CLI workflow](cli-workflow.md) to verify a
 non-interactive CLI, download/generate the matching official template, and
@@ -73,7 +80,7 @@ the same target type unless the user explicitly requests a conversion.
 
 ## User-selected Taro target
 
-Use this branch only for a non-Godot project when the user explicitly selects
+Use this branch for an application project when the user explicitly selects
 the Taro template. Treat `htyf-taro/templates/taro`, its pinned Taro and `@htyf-mp/*`
 versions, platform plugin, Taro configuration, routing, APIs, build scripts,
 and platform-file resolution as the target architecture. Preserve multi-end
@@ -130,6 +137,15 @@ Build and test at least the HTYF target with the template's Taro scripts. When
 the requested migration preserves other Taro targets, also build or test each
 affected target. Treat compilation warnings about unsupported styles or APIs as
 migration findings, not cosmetic noise.
+
+## Cocos Creator game target
+
+For a Creator source, use `cocos` and read [cocos-workflow.md](cocos-workflow.md).
+The direct RN navigation, persistence, native-dependency, and overlay rules do
+not govern the game. Preserve the template's game-side bridge, use Creator
+3.8.8 platform resources, and verify in a Cocos-enabled host. Inventory source
+scenes and gameplay before porting; editor preview or a valid archive alone
+does not establish target-host compatibility or feature parity.
 
 ## Godot game target and HTYF SDK
 
@@ -542,7 +558,8 @@ avoidance, rotation, representative aspect ratios, and sustained thumb use.
    Native application, map it to an allowed native module, first exhausting a
    pure TypeScript/JavaScript implementation and existing modules. For Taro,
    use Taro APIs, components, configuration, and platform files. For Godot,
-   prefer GDScript/Godot APIs and the retained `HtyfSdk` integration.
+   prefer GDScript/Godot APIs and the retained `HtyfSdk` integration. For Cocos,
+   use Creator APIs and the retained `assets/scripts/htyf-sdk.ts` bridge.
 4. Migrate in vertical slices. For each route, finish UI, interactions, data,
    error handling, permissions, and tests before marking it complete.
 5. Compare the source and target feature-by-feature. Resolve every checklist
@@ -569,10 +586,10 @@ instead of assuming that unchanged-looking files were already migrated.
 
 Translate the source delta into feature-level changes and bring every relevant
 update into the HTYF target. Reconcile it with existing direct React Native
-adapters, Taro platform adaptations, or Godot/`HtyfSdk` integration, tests,
+adapters, Taro platform adaptations, or Godot/Cocos SDK integration, tests,
 manual fixes, and HTYF-specific behavior; do not replace the target tree
-wholesale, cross target-branch boundaries, overwrite `_HTYF_SDK`, or restore
-source APIs that earlier migration rules replaced. Handle
+wholesale, cross target-branch boundaries, overwrite `_HTYF_SDK` or the retained
+Cocos bridge, or restore source APIs that earlier migration rules replaced. Handle
 source deletions and renames explicitly, removing obsolete target behavior only
 after confirming that no HTYF-specific consumer still needs it.
 
@@ -696,7 +713,7 @@ from this list, using the version already pinned by the target project:
   `expo-location`, `expo-sensors`, `react-native-background-actions`,
   `react-native-ble-manager`, `react-native-orientation-locker`, and
   `react-native-wifi-reborn`.
-- Graphics/runtime/AI: `@borndotcom/react-native-godot`,
+- Graphics/runtime/AI: `@htyf-mp/react-native-godot`, `@htyf-mp/react-native-cocos`,
   `@shopify/react-native-skia`, `llama.rn`, `whisper.rn`,
   `react-native-get-random-values`, `react-native-quick-base64`,
   `react-native-quick-crypto`, `react-native-quickjs-sandbox`,
@@ -786,7 +803,7 @@ match must be removed from runtime UI code or demonstrated to be unrelated.
 ## Local capsule avoidance (mini-programs and mini-games)
 
 This rule applies to every migration target: direct React Native applications,
-Taro mini-programs, and Godot mini-games. The capsule rectangle identifies a
+Taro mini-programs, and Godot/Cocos mini-games. The capsule rectangle identifies a
 local occlusion area, not a full-width header row or a global safe-area inset.
 Keep important text and interactive controls visible and usable around that
 rectangle. Backgrounds, maps, gameplay scenery, and nonessential decoration may
@@ -836,6 +853,11 @@ an API explicitly documented to return physical pixels; do not guess units
 from whether a rectangle appears to fit the window. Validate finite, positive
 sizes and refresh from live SDK layout on orientation, window, or safe-area
 changes. Avoid device-model tables and fixed header geometry.
+
+Cocos games use `onHostLayout` from the template's `htyf-sdk.ts`. Its capsule
+rectangle is normalized to the embedded game surface, while `surface` uses
+host logical window coordinates. Follow the [Cocos layout contract](cocos-workflow.md#capsule-layout)
+to map into the actual Creator UI parent and refresh on layout changes.
 
 Godot games use the template's `_HTYF_SDK` to perform the conversion. Prefer
 `HtyfSdk.watch_menu_button_rect(callback, ui_parent)` when available: it returns
@@ -923,6 +945,11 @@ layout tests where practical. At minimum cover:
     required low-level `rn` compatibility values remain intact, and no direct
     React Native application adapter or dependency policy was imposed on the
     Taro branch.
+14. For Cocos, follow the [Cocos acceptance checks](cocos-workflow.md#acceptance-and-delivery):
+    Creator version/platform validation, asset UUID resolution, retained bridge,
+    local capsule avoidance, lifecycle and subscription cleanup, scoped saves,
+    and close/reopen or Godot/Cocos switching in the target host. Verify the
+    requested platforms separately and record device evidence or pending checks.
 
 ## Target README: preview, sharing, and App usage
 
@@ -936,9 +963,9 @@ architecture, and migration history. Keep the source README unchanged and
 preserve useful target documentation below this opening section.
 
 Derive the guide from the final target configuration and actual build output:
-direct RN and Godot use `app.json`'s `htyf` object; Taro uses
+direct RN, Godot, and Cocos use `app.json`'s `htyf` object; Taro uses
 `htyf.config.json`, `package.json`, and the generated HTYF `app.json`. Reconcile
-the app name, `appid`, type, version, `appUrlConfig`, `zipUrl`, and any Taro
+the app name, `appid`, type, engine, version, `appUrlConfig`, `zipUrl`, and any Taro
 `assetsHost`-derived URLs. Replace template demo identities and addresses with
 the target's configured values; missing project-specific values are delivery
 gaps, not an invitation to invent working URLs.
@@ -1005,6 +1032,9 @@ their parity evidence, source
 baseline and delta applied, retained `_HTYF_SDK` revision for Godot or native
 modules used for direct React Native, Taro targets verified, and verification
 commands with their results.
+For Cocos, include the source Creator version, 3.8.8 conversion work, bridge
+revision, scene/asset mapping, platform archive paths and public configuration,
+external capability gaps, save/engine-switch results, and pending device checks.
 Include the target README and QR image paths, preview/share availability, and
 link, QR-payload, and App scan/add/open verification results or concrete gaps.
 For Godot, also report the source version, Godot 4.7 conversion work, dependency

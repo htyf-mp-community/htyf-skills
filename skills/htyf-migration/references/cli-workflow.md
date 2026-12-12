@@ -22,6 +22,8 @@ missing capability rather than falling back to modifying the source in place.
 The examples use `htyf`; replace it with the verified local Node entrypoint or
 published invocation as needed. Quote all paths. `--project` resolves before
 project modules load; other relative paths are relative to that directory.
+For a Cocos target, also verify help lists `cocos` and `--cocos-bin`,
+`--cocos-config`, and `--cocos-data`; generic `init` support is insufficient.
 
 ## Generate the template, then migrate into it
 
@@ -34,8 +36,8 @@ For a new target:
 1. Verify the destination is absent, including dangling symlinks. For an
    existing destination, follow the reuse/collision rules in migration-rules;
    do not initialize or move a new template over it.
-2. Select `game` for Godot, `taro` for an explicitly requested non-Godot Taro
-   target, or `app` for a direct React Native target. Choose a valid lowercase
+2. Select `game` for Godot, `cocos` for Cocos Creator, `taro` for an explicitly
+   requested application target, or `app` for direct RN. Choose a valid lowercase
    application name and a 2–10 character Chinese/alphanumeric display name
    from the source metadata. Use `migrated-app` and `迁移应用` if suitable source
    names are unavailable; these names do not determine the final directory.
@@ -65,7 +67,9 @@ For a new target:
    place of `source_root/HTYF`.
 5. Verify `target_root/app.json` and template-specific files: `package.json`
    for application/Taro targets; `project.godot`, `_HTYF_SDK/`, and the
-   `HtyfSdk` autoload for Godot. Record the CLI entrypoint/version when available,
+   `HtyfSdk` autoload for Godot; `package.json` with `creator.version`,
+   `build-cocos.json`, the initial scene, and `assets/scripts/htyf-sdk.ts` for
+   Cocos. Record the CLI entrypoint/version when available,
    selected template, and a deterministic template manifest before editing.
 6. Migrate source features into this generated target. Preserve template
    configuration, pinned dependencies, and SDK integration. Run dependency
@@ -92,6 +96,39 @@ one for its first build. For Godot, use the engine version required by the
 migration rules; `--godot-project` can select an internal game directory.
 Godot binary resolution uses `--godot-bin`, `GODOT_EDITOR`, cache, then default,
 and fails without prompting when the binary is unusable.
+
+### Cocos resource builds
+
+Use the [Cocos workflow](cocos-workflow.md) for source migration and acceptance.
+The current template requires Node.js 22.13.0 or later and Creator 3.8.8;
+check the selected template and CLI before execution.
+
+```bash
+htyf build --non-interactive --project '/absolute/source/HTYF' --platform ios
+htyf build --non-interactive --project '/absolute/source/HTYF' --platform android
+# Explicit editor path when automatic discovery is unavailable:
+htyf build --non-interactive --project '/absolute/source/HTYF' --platform ios \
+  --cocos-bin '/absolute/path/to/CocosCreator'
+# Reuse a matching native export, outside the target's dist directory:
+htyf build --non-interactive --project '/absolute/source/HTYF' --platform android \
+  --cocos-data './build/android/data'
+```
+
+The editor is resolved through `--cocos-bin`, `COCOS_CREATOR`, then the standard
+macOS Creator 3.8.8 installations under `/Applications` or `~/Applications`.
+Use `--cocos-config` for an alternate build configuration. The CLI exports
+unencrypted resources to `.htyf/cocos/<platform>/data`, validates engine and
+platform metadata, and creates `dist/dist.<platform>.dgz`. Existing exports
+must match the requested platform and Creator version. Creator's successful
+export process exits with 36; the wrapping HTYF CLI still returns 0 on success.
+
+The `htyf` object in `app.json` must contain `type: "game"` and
+`engine: "cocos"`. The `engines`
+field describes the host requirement, not the Creator version. For a common
+public configuration, verify `dist.[PLATFORM].dgz` selects both published
+archives: each build's generated `app.json` and QR use its concrete platform URL.
+
+### Taro builds
 
 The current Taro platform plugin opens an interactive menu even from
 `build:htyf`. CLI non-interactive flags do not apply to that menu. Inspect any
@@ -130,11 +167,13 @@ versions may predate share QR generation. Current workspace output is:
 | --- | --- | --- | --- |
 | Direct RN / CLI Web | `dist/app.json`, `dist/dist.dgz` | `dist/qrcode.png` | `dist/dist/qrcode.png` |
 | Godot CLI | `dist/app.json`, `dist/dist.ios.dgz` or `dist/dist.android.dgz` | `dist/qrcode.png` | `qrcode.png` in the selected Godot output directory |
+| Cocos CLI | `dist/app.json`, `dist/dist.ios.dgz` or `dist/dist.android.dgz` | `dist/qrcode.png` | `dist/dist/qrcode.png` |
 | Taro platform plugin | `dist_htyf/app.json`, `dist_htyf/dist.dgz` | `dist_htyf/qrcode.png` | None in the updated plugin |
 
 The updated CLI generates the share image after compression and prints the
 share URL and terminal QR. Use the final generated `app.json`, including the
-actual version and Godot platform-specific `zipUrl`, to verify its payload.
+actual version, game `engine`, and platform-specific `zipUrl`, to verify its
+payload.
 The updated Taro plugin also generates its share image after compression and
 prints the share URL and terminal QR. For older CLI/plugin versions that only
 produce download images, generate a share image from the public fields of the

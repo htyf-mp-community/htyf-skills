@@ -12,7 +12,7 @@ test('installs all migration references and preserves an existing installation',
   const run = () => spawnSync(process.execPath, [script, '--project', project], { encoding: 'utf8' });
   assert.equal(run().status, 0);
   const installed = path.join(project, '.agents/skills/htyf-migration');
-  for (const file of ['SKILL.md', 'references/cli-workflow.md', 'references/migration-rules.md', 'agents/openai.yaml']) {
+  for (const file of ['SKILL.md', 'references/cli-workflow.md', 'references/cocos-workflow.md', 'references/migration-rules.md', 'agents/openai.yaml']) {
     assert.ok(fs.statSync(path.join(installed, file)).size > 0, file);
   }
   fs.writeFileSync(path.join(installed, 'SKILL.md'), 'local edits');
