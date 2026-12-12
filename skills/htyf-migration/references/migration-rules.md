@@ -53,7 +53,7 @@ After classification, select exactly one matching CLI template:
   `packages/cli/_apps_temp_`.
 - Non-Godot project explicitly requesting Taro: `--template taro`, sourced
   from `htyf-taro/templates/taro`. This explicit choice overrides `app`.
-- Godot game: `--template game`, sourced from `packages/cli/_game_temp_`.
+- Godot game: `--template game`, sourced from `packages/cli/_godot_temp_`.
   Preserve its Godot project structure and game packaging setup.
 
 For a new target, follow [the CLI workflow](cli-workflow.md) to verify a
@@ -331,7 +331,7 @@ Perform project import, conversion, editor checks, PCK export, plugin checks,
 and automated tests with Godot 4.7. Do not open or resave the migrated target
 with another Godot version because that may rewrite project resources.
 
-The selected game template's `packages/cli/_game_temp_/_HTYF_SDK` directory is
+The selected game template's `packages/cli/_godot_temp_/_HTYF_SDK` directory is
 the Red Sugar Cloud Service (红糖云服) integration SDK and is platform-owned
 code. Keep the entire directory and the template's `project.godot` autoload
 entry that registers `HtyfSdk`. Use the selected template version as the source
