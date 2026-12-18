@@ -57,7 +57,9 @@ assets, permissions, loading, empty and error states, and platform interaction.
    the baseline under the same viewport, input sequence, seed/save state, and
    timing conditions, then record pass, blocked, or an evidenced minimum
    platform adaptation for every item. Run verification proportional to the
-   changed code and resolve every relevant failure. For Cocos, include
+   changed code and resolve every relevant failure. For Taro, follow the
+   [release compatibility and unattended build steps](references/cli-workflow.md#taro-builds).
+   Verify both platform directories when building with `--platform both`. For Cocos, include
    per-platform resource validation and target-host checks of touch input,
    layout, game switching, save persistence, and stale callback isolation.
 7. Create or refresh equivalent English, Simplified Chinese and Traditional Chinese

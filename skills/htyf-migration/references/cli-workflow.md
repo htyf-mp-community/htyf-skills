@@ -92,6 +92,9 @@ its baseline without rerunning `init` or replacing its template/SDK.
 
 ## Build and verify without prompts
 
+For Taro, go directly to [Taro builds](#taro-builds). The following version
+override applies to direct RN and game targets.
+
 ```bash
 htyf build --non-interactive --project '/absolute/source/HTYF' --version 1.0.0 --platform ios
 htyf build --non-interactive --project '/absolute/source/HTYF'
@@ -139,17 +142,62 @@ archives: each build's generated `app.json` and QR use its concrete platform URL
 
 ### Taro builds
 
-The current Taro platform plugin opens an interactive menu even from
-`build:htyf`. CLI non-interactive flags do not apply to that menu. Inspect any
-existing project automation before claiming an unattended build; otherwise
-record the required human menu step and verify its actual result. Taro packaging
-reads identity and assetsHost from `htyf.config.json` and version from
-`package.json`, so reconcile these with the generated application identity.
+The tested release pair is `@htyf-mp/cli@0.7.20` and
+`@htyf-mp/taro-plugin-platform@0.7.14` with Taro 4.3.3. Keep the runner,
+supporter and remaining HTYF Taro packages on 0.7.13 for this template.
+Do not bump the entire toolchain to the plugin version. Verify the installed
+versions against the target manifest and lockfile before invoking the build.
+For a pinned CLI invocation use `npx --yes @htyf-mp/cli@0.7.20 --help`.
 
-For Taro, inspect the generated `package.json` and run its HTYF-specific build
-script as required by migration-rules. Do not substitute the direct RN CLI
-build for Taro's platform build. Packaging or successful compilation does not
-replace target-host acceptance.
+Inspect the target scripts, lockfile and installed toolchain. The current
+template uses `build:htyf:mp` for unattended packaging and `build:htyf` for
+the human menu. Verify that the former checks the toolchain and invokes
+`taro build --type htyf --non-interactive`. If missing, look for equivalent
+verified automation. If none exists, report the missing script or incompatible
+plugin and continue independent checks. Never automate keystrokes or fall back
+to the direct RN packager.
+
+When verified CLI help lists `--platform both` and `dist_htyf_releases`,
+prefer `htyf build --project "/absolute/source/HTYF" --platform both` for
+dual releases. For one platform use `ios` or `android`. Verify each platform's
+`app.json`, `manifest.json`, `dist.dgz` and `qrcode.png` under
+`dist_htyf_releases/<platform>/`. Only the last build remains in `dist_htyf/`.
+Do not run concurrent builds against the same target. If the second build
+fails, report it separately and do not deliver an older archive as current.
+
+Check `name`, `appid` and the HTTP(S) asset directory `assetsHost` in
+`htyf.config.json` and the version in `package.json`. Keep WeChat's AppID
+separate. When calling the plugin directly, verify the installed plugin supports
+`both` and per-platform output before using `pnpm run build:htyf:mp --platform both`.
+Check the same four files under each platform directory. Debug output stays in
+`dist_htyf/` and must not be shipped. For older plugins use separate builds
+from the target root:
+
+```sh
+pnpm run build:htyf:mp --platform ios
+```
+
+Check the exit status and fresh, nonempty `dist_htyf/{app.json,manifest.json,dist.dgz,qrcode.png}`.
+Verify the generated identity, version and URLs. Save all four files outside
+`dist_htyf/` by platform **before** running `pnpm run build:htyf:mp --platform android`
+when both are required. Each successful build replaces the directory. With
+`platformZip: true`, verify the shared configuration and deploy the two archives
+as `dist.ios.dgz` and `dist.android.dgz` to match `dist.[PLATFORM].dgz`.
+Otherwise keep separate deployment paths for different platform packages.
+
+Only when verified CLI help advertises `build:htyf:mp`, an equivalent command
+is `htyf build --project "/absolute/source/HTYF" --platform ios`. Omit
+`--version`. The Taro doctor checks configuration and script presence.
+It does not execute the toolchain check or validate a device.
+
+For affected targets use `typecheck`, `build:h5` (dist/h5), `build:weapp`
+(dist/weapp), `bundle:ios` and `bundle:android` (dist/ios and dist/android).
+Native bundles cannot replace a release archive. The starter's
+`check:platforms` asserts sample button text. Update those assertions for
+migrated UI and pass only built targets, e.g. `pnpm run check:platforms h5 weapp`.
+Record host interaction checks separately.
+
+### Direct RN and game maintenance
 
 Additional commands, only when needed for the target:
 
